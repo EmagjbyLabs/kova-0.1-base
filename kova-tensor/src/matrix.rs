@@ -46,9 +46,86 @@ impl Matrix {
         Matrix::new(self.rows, rhs.cols, data)
     }
 
+    pub fn transpose(&self) -> Matrix {
+        let dimensions = self.dimensions();
+        let mut data = Vec::<f64>::with_capacity(dimensions.0 * dimensions.1);
+
+        for col in 0..self.cols {
+            for row in 0..self.rows {
+                data.push(self.get_at(row, col));
+            }
+        }
+
+        Matrix::new(dimensions.1, dimensions.0, data)
+    }
+
+    pub fn sum_rows(&self) -> Matrix {
+        let cols = self.dimensions().1;
+        let mut data = Vec::<f64>::with_capacity(cols);
+
+        for col in 0..cols {
+            let mut sum = 0f64;
+            for row in 0..self.rows {
+                sum += self.get_at(row, col);
+            }
+            data.push(sum);
+        }
+
+        Matrix::new(1, cols, data)
+    }
+
+    pub fn hadamard(&self, rhs: &Matrix) -> Matrix {
+        let dimensions = self.dimensions();
+        assert_eq!(dimensions, rhs.dimensions());
+
+        let data = self
+            .data
+            .iter()
+            .zip(&rhs.data)
+            .map(|(a, b)| a * b)
+            .collect();
+
+        Matrix::new(dimensions.0, dimensions.1, data)
+    }
+
+    pub fn softmax(&self) -> Matrix {
+        let mut data = self.data.clone();
+
+        for i in 0..self.rows {
+            let mut max = f64::NEG_INFINITY;
+            for j in 0..self.cols {
+                let curr = self.get_at(i, j);
+
+                if max < curr {
+                    max = curr;
+                }
+            }
+
+            let mut sum = 0f64;
+            for j in 0..self.cols {
+                let exp = (self.get_at(i, j) - max).exp();
+                data[to_index(i, j, self.cols)] = exp;
+                sum += exp;
+            }
+
+            for j in 0..self.cols {
+                data[to_index(i, j, self.cols)] /= sum;
+            }
+        }
+
+        Matrix::new(self.rows, self.cols, data)
+    }
+
     pub fn tanh(&self) -> Matrix {
         let mut data = self.data.clone();
         data.iter_mut().for_each(|x| *x = x.tanh());
+
+        Matrix::new(self.rows, self.cols, data)
+    }
+
+    pub fn tanh_derivative(&self) -> Matrix {
+        let mut data = self.data.clone();
+        data.iter_mut().for_each(|x| *x = 1f64 - (*x * *x));
 
         Matrix::new(self.rows, self.cols, data)
     }
@@ -156,5 +233,61 @@ mod tests {
         let b = Matrix::new(2, 2, vec![1.; 4]);
 
         a.mul(&b);
+    }
+
+    #[test]
+    fn transpose_rectangular() {
+        let a = Matrix::new(2, 3, vec![1., 2., 3., 4., 5., 6.]);
+        let result = a.transpose();
+
+        assert_eq!(result.dimensions(), (3, 2));
+        assert_eq!(result.data, vec![1., 4., 2., 5., 3., 6.]);
+    }
+
+    #[test]
+    fn transpose_twice() {
+        let a = Matrix::new(2, 3, vec![1., 2., 3., 4., 5., 6.]);
+
+        assert_eq!(a.transpose().transpose().data, a.data);
+    }
+
+    #[test]
+    fn sum_rows_correctly() {
+        let a = Matrix::new(2, 3, vec![1., 2., 3., 4., 5., 6.]);
+        let result = a.sum_rows();
+
+        assert_eq!(result.dimensions(), (1, 3));
+        assert_eq!(result.data, vec![5., 7., 9.]);
+    }
+
+    #[test]
+    fn hadamard_product() {
+        let a = Matrix::new(2, 2, vec![1., 2., 3., 4.]);
+        let b = Matrix::new(2, 2, vec![5., 6., 7., 8.]);
+
+        assert_eq!(a.hadamard(&b).data, vec![5., 12., 21., 32.]);
+    }
+
+    #[test]
+    fn softmax_uniform() {
+        let a = Matrix::new(1, 3, vec![0.; 3]);
+        let result = a.softmax();
+
+        for value in result.data {
+            assert!((value - 1. / 3.).abs() < 1e-10);
+        }
+    }
+
+    #[test]
+    fn softmax_rows_sum_to_one() {
+        let a = Matrix::new(2, 3, vec![3., 1., 2., 1000., 1001., 1002.]);
+        let result = a.softmax();
+
+        assert_eq!(result.dimensions(), (2, 3));
+
+        for row in result.data.chunks(3) {
+            assert!((row.iter().sum::<f64>() - 1.).abs() < 1e-10);
+            assert!(row.iter().all(|v| v.is_finite() && *v >= 0.));
+        }
     }
 }
