@@ -69,7 +69,7 @@ fn count_pairs(documents: &[Vec<TokenId>]) -> HashMap<Pair, usize> {
     out
 }
 
-fn merge_pair(document: &[TokenId], pair: Pair, token_id: TokenId) -> Vec<TokenId> {
+pub(crate) fn merge_pair(document: &[TokenId], pair: Pair, token_id: TokenId) -> Vec<TokenId> {
     let mut out = Vec::with_capacity(document.len());
     let mut i = 0;
 
@@ -145,5 +145,20 @@ mod tests {
 
         assert_eq!(model.vocab.len(), 256);
         assert!(model.merges.is_empty());
+    }
+
+    #[test]
+    fn ranked_merges_with_frequency_ties() {
+        let documents = vec![b"abac".to_vec(), b"abac".to_vec()];
+        let model = BpeTrainer::new(259, 2).train(&documents);
+
+        let actual: Vec<_> = model.merges.iter().map(|m| (m.pair, m.token_id)).collect();
+
+        assert_eq!(
+            actual,
+            vec![((97, 98), 256), ((97, 99), 257), ((256, 257), 258),]
+        );
+
+        assert_eq!(model.vocab[258], b"abac");
     }
 }
