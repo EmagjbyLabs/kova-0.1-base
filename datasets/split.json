@@ -1,0 +1,50 @@
+{
+  "seed": 67,
+  "train": [
+    {
+      "byte_count": 1355,
+      "path": "prose/ch08-00-common-collections.md"
+    },
+    {
+      "byte_count": 11627,
+      "path": "prose/ch08-03-hash-maps.md"
+    },
+    {
+      "byte_count": 406,
+      "path": "prose/ch04-00-understanding-ownership.md"
+    },
+    {
+      "byte_count": 11646,
+      "path": "prose/ch08-01-vectors.md"
+    },
+    {
+      "byte_count": 105839,
+      "path": "code/lib.rs"
+    },
+    {
+      "byte_count": 17635,
+      "path": "prose/ch08-02-strings.md"
+    },
+    {
+      "byte_count": 10608,
+      "path": "prose/ch04-02-references-and-borrowing.md"
+    },
+    {
+      "byte_count": 13237,
+      "path": "prose/ch04-03-slices.md"
+    }
+  ],
+  "train_bytes": 172353,
+  "train_ratio": 0.8,
+  "validation": [
+    {
+      "byte_count": 25352,
+      "path": "prose/ch04-01-what-is-ownership.md"
+    },
+    {
+      "byte_count": 50681,
+      "path": "code/io.rs"
+    }
+  ],
+  "validation_bytes": 76033
+}
