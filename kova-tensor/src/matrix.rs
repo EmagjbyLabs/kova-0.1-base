@@ -141,6 +141,15 @@ impl Matrix {
         Matrix::new(self.rows, self.cols, data)
     }
 
+    pub fn apply_gradient(&mut self, gradient: &Matrix, lr: f64) {
+        assert_eq!(self.dimensions(), gradient.dimensions());
+
+        self.data
+            .iter_mut()
+            .zip(&gradient.data)
+            .for_each(|(x, g)| *x -= g * lr)
+    }
+
     fn is_within_bounds(&self, row: usize, col: usize) -> bool {
         row < self.rows && col < self.cols
     }

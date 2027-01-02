@@ -1,4 +1,4 @@
-use crate::Matrix;
+use crate::{cross_entropy, Matrix};
 
 pub struct Classifier {
     pub w1: Matrix,
@@ -10,6 +10,19 @@ pub struct Classifier {
 impl Classifier {
     pub const fn new(w1: Matrix, b1: Matrix, w2: Matrix, b2: Matrix) -> Self {
         Self { w1, b1, w2, b2 }
+    }
+
+    pub fn train_step(&mut self, input: &Matrix, targets: &[usize], lr: f64) -> f64 {
+        let logits = self.forward(input);
+        let loss = cross_entropy(&logits, targets);
+        let gradient = self.backward(input, targets);
+
+        self.w1.apply_gradient(&gradient.dw1, lr);
+        self.b1.apply_gradient(&gradient.db1, lr);
+        self.w2.apply_gradient(&gradient.dw2, lr);
+        self.b2.apply_gradient(&gradient.db2, lr);
+
+        loss
     }
 
     pub fn forward(&self, input: &Matrix) -> Matrix {
@@ -193,5 +206,40 @@ mod tests {
         check_gradient(&mut model, &input, &targets, |m| &mut m.b1, &g.db1);
         check_gradient(&mut model, &input, &targets, |m| &mut m.w2, &g.dw2);
         check_gradient(&mut model, &input, &targets, |m| &mut m.b2, &g.db2);
+    }
+
+    #[test]
+    fn learn_xor() {
+        let mut model = Classifier::new(
+            Matrix::new(2, 4, vec![0.2, -0.3, 0.4, 0.1, -0.4, 0.5, 0.1, -0.2]),
+            Matrix::new(1, 4, vec![0.1, -0.1, 0.05, -0.05]),
+            Matrix::new(4, 2, vec![0.3, -0.2, -0.1, 0.4, 0.2, -0.3, -0.4, 0.1]),
+            Matrix::new(1, 2, vec![0., 0.]),
+        );
+
+        let input = Matrix::new(4, 2, vec![0., 0., 0., 1., 1., 0., 1., 1.]);
+
+        let targets = [0, 1, 1, 0];
+
+        for epoch in 0..5000 {
+            let loss = model.train_step(&input, &targets, 0.1);
+
+            if epoch % 500 == 0 {
+                println!("Epoch {epoch}: loss = {loss:.6}");
+            }
+        }
+
+        let output = model.forward(&input).softmax();
+
+        for (i, &target) in targets.iter().enumerate() {
+            let p0 = output.get_at(i, 0);
+            let p1 = output.get_at(i, 1);
+
+            let prediction = usize::from(p1 > p0);
+
+            println!("Expected: {target}, Predicted: {prediction}");
+
+            assert_eq!(prediction, target);
+        }
     }
 }
