@@ -1,0 +1,11 @@
+file,source_url,commit,license
+datasets/raw/prose/ch04-00-understanding-ownership.md,https://github.com/rust-lang/book/blob/0dc9b6b273e51160f839868c1b8287a4e4221cec/src/ch04-00-understanding-ownership.md,0dc9b6b273e51160f839868c1b8287a4e4221cec,MIT
+datasets/raw/prose/ch04-01-what-is-ownership.md,https://github.com/rust-lang/book/blob/0dc9b6b273e51160f839868c1b8287a4e4221cec/src/ch04-01-what-is-ownership.md,0dc9b6b273e51160f839868c1b8287a4e4221cec,MIT
+datasets/raw/prose/ch04-02-references-and-borrowing.md,https://github.com/rust-lang/book/blob/0dc9b6b273e51160f839868c1b8287a4e4221cec/src/ch04-02-references-and-borrowing.md,0dc9b6b273e51160f839868c1b8287a4e4221cec,MIT
+datasets/raw/prose/ch04-03-slices.md,https://github.com/rust-lang/book/blob/0dc9b6b273e51160f839868c1b8287a4e4221cec/src/ch04-03-slices.md,0dc9b6b273e51160f839868c1b8287a4e4221cec,MIT
+datasets/raw/prose/ch08-00-common-collections.md,https://github.com/rust-lang/book/blob/0dc9b6b273e51160f839868c1b8287a4e4221cec/src/ch08-00-common-collections.md,0dc9b6b273e51160f839868c1b8287a4e4221cec,MIT
+datasets/raw/prose/ch08-01-vectors.md,https://github.com/rust-lang/book/blob/0dc9b6b273e51160f839868c1b8287a4e4221cec/src/ch08-01-vectors.md,0dc9b6b273e51160f839868c1b8287a4e4221cec,MIT
+datasets/raw/prose/ch08-02-strings.md,https://github.com/rust-lang/book/blob/0dc9b6b273e51160f839868c1b8287a4e4221cec/src/ch08-02-strings.md,0dc9b6b273e51160f839868c1b8287a4e4221cec,MIT
+datasets/raw/prose/ch08-03-hash-maps.md,https://github.com/rust-lang/book/blob/0dc9b6b273e51160f839868c1b8287a4e4221cec/src/ch08-03-hash-maps.md,0dc9b6b273e51160f839868c1b8287a4e4221cec,MIT
+datasets/raw/code/io.rs,https://github.com/BurntSushi/byteorder/blob/26fab7072f690578170fec7dc1563d8a7b0e15a6/src/io.rs,26fab7072f690578170fec7dc1563d8a7b0e15a6,MIT
+datasets/raw/code/lib.rs,https://github.com/BurntSushi/byteorder/blob/26fab7072f690578170fec7dc1563d8a7b0e15a6/src/lib.rs,26fab7072f690578170fec7dc1563d8a7b0e15a6,MIT

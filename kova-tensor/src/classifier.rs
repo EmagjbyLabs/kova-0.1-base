@@ -241,5 +241,8 @@ mod tests {
 
             assert_eq!(prediction, target);
         }
+
+        let final_loss = cross_entropy(&model.forward(&input), &targets);
+        println!("Final loss: {final_loss:.6}");
     }
 }
